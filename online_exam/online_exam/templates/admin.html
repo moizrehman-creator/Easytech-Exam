@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+{% block title %}Admin — Exam System{% endblock %}
+{% block body %}
+
+{% if page == "login" %}
+<div class="auth-wrap">
+  <form class="card auth-card" method="POST" action="{{ url_for('admin_login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <h1>Admin Login</h1>
+    <p class="muted">Sign in to manage examinations</p>
+    <label>Username</label>
+    <input class="input" name="username" required autofocus>
+    <label>Password</label>
+    <input class="input" type="password" name="password" required>
+    <button class="btn btn-primary w-100">Sign In</button>
+    <a class="muted small mt-3 d-block text-center" href="{{ url_for('student_home') }}">← Back to student portal</a>
+  </form>
+</div>
+
+{% else %}
+<div class="admin-shell">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      Exam<span>Pro</span>
+    </div>
+    
+    <nav class="nav-links">
+      <a href="{{ url_for('admin_dashboard') }}" class="nav-item {% if page=='dashboard' %}active{% endif %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        Dashboard
+      </a>
+      <a href="{{ url_for('admin_proctoring') }}" class="nav-item {% if page=='proctoring' %}active{% endif %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        Proctoring
+      </a>
+      {% if exam is defined %}
+        <div class="nav-divider">Current Exam</div>
+        <a href="{{ url_for('admin_paper', exam_id=exam.id) }}" class="nav-item {% if page=='paper' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          Paper
+        </a>
+        <a href="{{ url_for('admin_settings', exam_id=exam.id) }}" class="nav-item {% if page=='settings' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          Settings
+        </a>
+        <a href="{{ url_for('admin_results', exam_id=exam.id) }}" class="nav-item {% if page=='results' %}active{% endif %}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Results
+        </a>
+      {% endif %}
+    </nav>
+    
+    <a href="{{ url_for('admin_logout') }}" class="nav-item logout">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      Logout
+    </a>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="admin-main">
+    
+    {# ============================ DASHBOARD ============================ #}
+    {% if page == "dashboard" %}
+      <header class="page-head">
+        <h1>Dashboard</h1>
+        <p class="muted">Welcome back. Here is your platform overview.</p>
+      </header>
+
+      <div class="stat-grid">
+        <div class="card stat stat-blue">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+          </div>
+          <div>
+            <div class="stat-label">Examinations</div>
+            <div class="stat-value">{{ total_exams }}</div>
+          </div>
+        </div>
+        
+        <div class="card stat stat-green">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div>
+            <div class="stat-label">Students</div>
+            <div class="stat-value">{{ total_students }}</div>
+          </div>
+        </div>
+
+        <div class="card stat stat-amber">
+          <div class="stat-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+          </div>
+          <div>
+            <div class="stat-label">Published</div>
+            <div class="stat-value">{{ published_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="row-between">
+          <h2>Examinations</h2>
+          <form method="POST" action="{{ url_for('admin_new_exam') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="input" name="title" placeholder="New test title" required>
+            <input class="input" name="code" placeholder="code (optional)">
+            <button class="btn btn-primary">Create</button>
+          </form>
+        </div>
+        {% if exams %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr><th>Title</th><th>Code</th><th>Questions</th><th>Status</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+            {% for ex in exams %}
+              <tr>
+                <td><strong>{{ ex.title }}</strong></td>
+                <td><code>{{ ex.code }}</code></td>
+                <td>{{ ex.total_questions() }}</td>
+                <td>
+                  <span class="pill pill-{{ ex.status }}">{{ ex.status }}</span>
+                  {% if ex.is_frozen %}<span class="pill pill-inactive">frozen</span>{% endif %}
+                </td>
+                <td class="actions">
+                  <a class="btn btn-ghost" href="{{ url_for('admin_paper', exam_id=ex.id) }}">Paper</a>
+                  <a class="btn btn-ghost" href="{{ url_for('admin_settings', exam_id=ex.id) }}">Settings</a>
+                  <a class="btn btn-ghost" href="{{ url_for('admin_results', exam_id=ex.id) }}">Results</a>
+                  <form method="POST" action="{{ url_for('admin_duplicate_exam', exam_id=ex.id) }}" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost" title="Duplicate">Duplicate</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_delete_exam', exam_id=ex.id) }}"
+                        onsubmit="return confirm('Delete this exam?')" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost" style="color:var(--red)">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="muted">No exams yet. Create one above.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Recent Results</h2>
+        {% if recent_attempts %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Student</th><th>Test</th><th>Submitted</th></tr></thead>
+            <tbody>
+            {% for a in recent_attempts %}
+              <tr>
+                <td><strong>{{ a.student.name }}</strong></td>
+                <td>{{ a.exam.title }}</td>
+                <td>{{ a.submitted_at.strftime('%Y-%m-%d %H:%M') if a.submitted_at else '—' }}</td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="muted">No submissions yet.</p>
+        {% endif %}
+      </section>
+
+    {# ============================ PAPER ============================ #}
+    {% elif page == "paper" %}
+      <header class="page-head">
+        <h1>Paper — {{ exam.title }}</h1>
+        <p class="muted">Upload a DOCX or edit questions. Bold option = correct answer.</p>
+      </header>
+
+      {% if exam.is_frozen %}
+        <div class="flash flash-warning">Paper frozen — attempts started.</div>
+      {% else %}
+        <section class="card">
+          <h2>Upload DOCX (replaces all questions)</h2>
+          <form method="POST" enctype="multipart/form-data"
+                onsubmit="return confirm('This will replace all existing questions. Continue?')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input class="input" type="file" name="docx" accept=".docx" required>
+            <button class="btn btn-primary">Upload & Parse</button>
+          </form>
+        </section>
+      {% endif %}
+
+      {% if extraction and extraction.errors %}
+        <section class="card error-card">
+          <h2>Extraction Errors</h2>
+          <ul>{% for e in extraction.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </section>
+      {% endif %}
+
+      {% for s in exam.subjects %}
+      <section class="card">
+        <div class="row-between">
+          <h2>{{ s.name }} <span class="muted small">({{ s.questions|length }} Q · {{ s.marks_per_question }} mk each)</span></h2>
+          {% if not exam.is_frozen %}
+          <form method="POST" action="{{ url_for('admin_settings', exam_id=exam.id) }}"
+                onsubmit="return confirm('Delete this subject and all its questions?')" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="delete_subject">
+            <input type="hidden" name="subject_id" value="{{ s.id }}">
+            <button class="btn btn-ghost" style="color:var(--red)">Delete Subject</button>
+          </form>
+          {% endif %}
+        </div>
+
+        {% for q in s.questions %}
+          <div class="q-preview" id="q-{{ q.id }}">
+            {% if exam.is_frozen %}
+              <div class="q-text"><strong>Q{{ loop.index }}.</strong> {{ q.text }}</div>
+              <ul class="opts">
+                {% for o in q.options %}
+                  <li class="{% if o.is_correct %}correct{% endif %}">
+                    {{ o.text }}{% if o.is_correct %} <span class="pill pill-published">correct</span>{% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <form method="POST" action="{{ url_for('admin_question_edit', question_id=q.id) }}" class="q-edit-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="small muted">Question {{ loop.index }} text</label>
+                <textarea class="input" name="text" rows="2" required>{{ q.text }}</textarea>
+                {% set opts = q.options|sort(attribute='order_index') %}
+                {% for letter in ['A','B','C','D'] %}
+                  {% set o = opts[loop.index0] if loop.index0 < opts|length else None %}
+                  <div class="opt-edit-row">
+                    <label class="radio-inline">
+                      <input type="radio" name="correct" value="{{ letter }}"
+                             {% if o and o.is_correct %}checked{% endif %} required>
+                      {{ letter }}
+                    </label>
+                    <input class="input" name="opt_{{ letter }}" value="{{ o.text if o else '' }}" required>
+                  </div>
+                {% endfor %}
+                <button class="btn btn-primary">Save</button>
+              </form>
+              <form method="POST" action="{{ url_for('admin_question_delete', question_id=q.id) }}"
+                    onsubmit="return confirm('Delete this question?')" style="margin-top:.5rem">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-ghost" style="color:var(--red)">Delete Question</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        {% if not exam.is_frozen %}
+        <details style="margin-top:1rem">
+          <summary style="cursor:pointer; font-weight:600; color:var(--blue)">+ Add new question</summary>
+          <form method="POST" action="{{ url_for('admin_question_add', exam_id=exam.id, subject_id=s.id) }}" style="margin-top:.75rem">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="small muted">Question text</label>
+            <textarea class="input" name="text" rows="2" required></textarea>
+            {% for letter in ['A','B','C','D'] %}
+              <div class="opt-edit-row">
+                <label class="radio-inline">
+                  <input type="radio" name="correct" value="{{ letter }}" {% if loop.first %}checked{% endif %} required>
+                  {{ letter }}
+                </label>
+                <input class="input" name="opt_{{ letter }}" placeholder="Option {{ letter }}" required>
+              </div>
+            {% endfor %}
+            <button class="btn btn-primary">Add Question</button>
+          </form>
+        </details>
+        {% endif %}
+      </section>
+      {% endfor %}
+
+      {% if not exam.subjects %}
+        <section class="card"><p class="muted">No subjects. Upload a DOCX above.</p></section>
+      {% endif %}
+
+    {# ============================ SETTINGS ============================ #}
+    {% elif page == "settings" %}
+      <header class="page-head"><h1>Settings — {{ exam.title }}</h1></header>
+
+      <form method="POST" class="card">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="action" value="settings">
+        <label>Title</label>
+        <input class="input" name="title" value="{{ exam.title }}" required>
+        <label>Test Code</label>
+        <input class="input" name="code" value="{{ exam.code }}" required pattern="[A-Za-z0-9_-]{3,32}">
+        <label>Description</label>
+        <textarea class="input" name="description" rows="3">{{ exam.description }}</textarea>
+        <label>Start (optional)</label>
+        <input class="input" type="datetime-local" name="start_at"
+               value="{{ exam.start_at.strftime('%Y-%m-%dT%H:%M') if exam.start_at else '' }}">
+        <label>End (optional)</label>
+        <input class="input" type="datetime-local" name="end_at"
+               value="{{ exam.end_at.strftime('%Y-%m-%dT%H:%M') if exam.end_at else '' }}">
+        <label>Overall duration (minutes, optional)</label>
+        <input class="input" type="number" name="duration_min" value="{{ exam.duration_min or '' }}" min="1">
+        <label class="checkbox-row">
+          <input type="checkbox" name="question_timer_enabled" {% if exam.question_timer_enabled %}checked{% endif %}>
+          Enable per-question timer
+        </label>
+        <label>Seconds per question</label>
+        <input class="input" type="number" name="seconds_per_question" value="{{ exam.seconds_per_question }}" min="5">
+
+        <h3 style="margin-top:1.5rem">Randomization</h3>
+        <label class="checkbox-row">
+          <input type="checkbox" name="randomize_questions" {% if exam.randomize_questions %}checked{% endif %}>
+          Shuffle question order per student
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="randomize_options" {% if exam.randomize_options %}checked{% endif %}>
+          Shuffle option order per student
+        </label>
+        <label>Questions per student (blank = all)</label>
+        <input class="input" type="number" name="questions_per_student"
+               value="{{ exam.questions_per_student or '' }}" min="1">
+
+        <h3 style="margin-top:1.5rem">Proctoring</h3>
+        <label class="checkbox-row">
+          <input type="checkbox" name="require_fullscreen" {% if exam.require_fullscreen %}checked{% endif %}>
+          Require fullscreen during exam
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="auto_submit_on_violation" {% if exam.auto_submit_on_violation %}checked{% endif %}>
+          Auto-submit when violations exceed threshold
+        </label>
+        <label>Violation threshold (per event type)</label>
+        <input class="input" type="number" name="violation_threshold"
+               value="{{ exam.violation_threshold }}" min="1">
+
+        <button class="btn btn-primary">Save Settings</button>
+      </form>
+
+      <section class="card">
+        <h2>Subjects & Marks</h2>
+        {% if exam.subjects %}
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr><th>Subject</th><th>Questions</th><th>Marks/Q</th><th>Total</th><th>Rename</th><th>Set Marks</th></tr>
+            </thead>
+            <tbody>
+            {% for s in exam.subjects %}
+              <tr>
+                <td><strong>{{ s.name }}</strong></td>
+                <td>{{ s.questions|length }}</td>
+                <td>{{ s.marks_per_question }}</td>
+                <td>{{ s.questions|length * s.marks_per_question }}</td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_settings', exam_id=exam.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="action" value="rename_subject">
+                    <input type="hidden" name="subject_id" value="{{ s.id }}">
+                    <input class="input input-sm" name="name" value="{{ s.name }}" required>
+                    <button class="btn btn-ghost">Save</button>
+                  </form>
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_set_marks', exam_id=exam.id, subject_id=s.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input class="input input-sm" type="number" name="marks_per_question"
+                           value="{{ s.marks_per_question }}" min="1" max="100">
+                    <button class="btn btn-ghost">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <p class="muted">No subjects yet.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <h2>Publishing</h2>
+        <p class="muted">
+          Status: <span class="pill pill-{{ exam.status }}">{{ exam.status }}</span>
+          {% if exam.is_frozen %} · <strong>Frozen</strong>{% endif %}
+        </p>
+        <div class="row-between mt-2">
+          <form method="POST" action="{{ url_for('admin_publish', exam_id=exam.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-primary">Publish</button>
+          </form>
+          <form method="POST" action="{{ url_for('admin_unpublish', exam_id=exam.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-ghost">Deactivate</button>
+          </form>
+        </div>
+      </section>
+
+    {# ============================ RESULTS ============================ #}
+    {% elif page == "results" %}
+      <header class="page-head row-between">
+        <div>
+          <h1>Results — {{ exam.title }}</h1>
+          <p class="muted">{{ rows|length }} attempt(s)</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('admin_results_xlsx', exam_id=exam.id) }}">Download Excel</a>
+      </header>
+
+      {% if rows %}
+      <section class="card">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Student</th><th>Status</th><th>Obtained</th><th>Total</th><th>%</th>
+                <th>Correct</th><th>Wrong</th><th>Unattempted</th>
+                <th>Submitted</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for r in rows %}
+              <tr>
+                <td><strong>{{ r.attempt.student.name }}</strong></td>
+                <td>
+                  {% if r.attempt.is_submitted %}
+                    <span class="pill pill-published">submitted</span>
+                  {% else %}
+                    <span class="pill pill-draft">in-progress</span>
+                  {% endif %}
+                </td>
+                {% if r.result %}
+                  <td>{{ r.result.obtained }}</td>
+                  <td>{{ r.result.max }}</td>
+                  <td>{{ r.result.percentage }}%</td>
+                  <td>{{ r.result.correct }}</td>
+                  <td>{{ r.result.wrong }}</td>
+                  <td>{{ r.result.unattempted }}</td>
+                {% else %}
+                  <td colspan="6" class="muted">—</td>
+                {% endif %}
+                <td>{{ r.attempt.submitted_at.strftime('%Y-%m-%d %H:%M') if r.attempt.submitted_at else '—' }}</td>
+                <td class="actions">
+                  {% if not r.attempt.is_submitted %}
+                  <form method="POST" action="{{ url_for('admin_force_submit', attempt_id=r.attempt.id) }}"
+                        onsubmit="return confirm('Force submit?')" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost">Force Submit</button>
+                  </form>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('admin_delete_attempt', attempt_id=r.attempt.id) }}"
+                        onsubmit="return confirm('Delete this attempt?')" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost" style="color:var(--red)">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% else %}
+        <p class="muted">No attempts yet.</p>
+      {% endif %}
+
+    {# ============================ PROCTORING ============================ #}
+    {% elif page == "proctoring" %}
+      <header class="page-head row-between">
+        <div>
+          <h1>Proctoring Monitor</h1>
+          <p class="muted">{{ active_students }} active · {{ total_events }} events · {{ pending_reviews }} pending review</p>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('admin_proctoring_export', exam_id=selected_exam) }}">Export CSV</a>
+      </header>
+
+      <form method="GET" class="card" style="display:flex; gap:.5rem; flex-wrap:wrap">
+        <select name="exam_id" class="input input-sm">
+          <option value="">All Exams</option>
+          {% for ex in exams %}
+            <option value="{{ ex.id }}" {% if selected_exam==ex.id %}selected{% endif %}>{{ ex.title }}</option>
+          {% endfor %}
+        </select>
+        <select name="severity" class="input input-sm">
+          <option value="">All Severity</option>
+          <option value="low" {% if selected_severity=='low' %}selected{% endif %}>Low</option>
+          <option value="medium" {% if selected_severity=='medium' %}selected{% endif %}>Medium</option>
+          <option value="high" {% if selected_severity=='high' %}selected{% endif %}>High</option>
+        </select>
+        <select name="status" class="input input-sm">
+          <option value="">All Status</option>
+          <option value="pending" {% if selected_status=='pending' %}selected{% endif %}>Pending</option>
+          <option value="reviewed" {% if selected_status=='reviewed' %}selected{% endif %}>Reviewed</option>
+          <option value="dismissed" {% if selected_status=='dismissed' %}selected{% endif %}>Dismissed</option>
+          <option value="flagged" {% if selected_status=='flagged' %}selected{% endif %}>Flagged</option>
+        </select>
+        <button class="btn btn-primary">Filter</button>
+      </form>
+
+      <!-- Clear options -->
+      <form method="POST" action="{{ url_for('admin_proctoring_clear') }}" class="card"
+            style="display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; background:#fffbeb; border-color:#fde68a"
+            onsubmit="return confirm('Delete selected events?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <strong style="margin-right:.5rem; color:#92400e">Cleanup:</strong>
+        <select name="scope" class="input input-sm" required>
+          <option value="orphans">Only orphan events (student/exam deleted)</option>
+          <option value="all">All events (full wipe)</option>
+        </select>
+        <button class="btn btn-ghost" style="color:var(--red)">Delete</button>
+      </form>
+
+      <section class="card">
+        <div class="table-responsive">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Time</th><th>Student</th><th>Exam</th><th>Event</th>
+                <th>Detected</th><th>Severity</th><th>Status</th><th>Evidence</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+            {% for e in events %}
+              <tr>
+                <td>{{ e.created_at.strftime('%d %b %H:%M') }}</td>
+                <td><strong>{{ e.student.name if e.student else '—' }}</strong></td>
+                <td>{{ e.exam.title if e.exam else '—' }}</td>
+                <td><code>{{ e.event_type }}</code></td>
+                <td>
+                  {% if e.event_type == 'multiple_faces' and e.duration_seconds >= 2 %}
+                    <span class="pill pill-inactive">{{ e.duration_seconds|int }} faces</span>
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  <span class="pill pill-{{ 'inactive' if e.severity=='high' else 'draft' }}">{{ e.severity }}</span>
+                </td>
+                <td>{{ e.review_status }}</td>
+                <td>
+                  {% if e.evidence_ref %}
+                    <a href="{{ url_for('admin_proctoring_evidence', event_id=e.id) }}" target="_blank" class="btn btn-ghost btn-sm">View</a>
+                  {% else %}—{% endif %}
+                </td>
+                <td>
+                  <form method="POST" action="{{ url_for('admin_proctoring_review', event_id=e.id) }}"
+                        style="display:inline-flex; gap:.2rem">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input class="input input-sm" name="note" placeholder="Note" style="width:90px">
+                    <button name="action" value="reviewed" class="btn btn-ghost btn-sm" title="Reviewed">✓</button>
+                    <button name="action" value="dismissed" class="btn btn-ghost btn-sm" title="Dismissed">✗</button>
+                    <button name="action" value="flagged" class="btn btn-ghost btn-sm" style="color:var(--amber)" title="Flagged">!</button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_proctoring_delete_one', event_id=e.id) }}"
+                        onsubmit="return confirm('Delete this event?')" style="display:inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button class="btn btn-ghost btn-sm" style="color:var(--red)" title="Delete">🗑</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if not events %}<p class="muted">No events match the filters.</p>{% endif %}
+      </section>
+
+    {% endif %}
+  </main>
+</div>
+{% endif %}
+{% endblock %}
